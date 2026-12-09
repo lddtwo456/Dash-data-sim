@@ -30,12 +30,17 @@ with can.Bus(interface='socketcan', channel='vcan0', bitrate=1000000) as bus:
     start_time = time.perf_counter()
     db = cantools.database.load_file('./can.dbc')
     defaults = build_defaults(db)
+    rpm = 12625
+    rpm_center = rpm
 
     while True:
-        # This loop can contain whatever code generates the simulated values, or just reference whatever simulated values you made elsehwere
+        # This loop can contain whatever code generates whatever simulated values you want, reference the CAN specs or the .dbc file to know what signal and message names to use
+        rpm += random.randint(-750, 750) + (rpm_center-rpm)*0.1
+        
+        # Send values
         send_messages(bus, db, defaults, {
             'ECU_360': {
-                'RPM': random.randint(11000, 14500),
+                'RPM': rpm,
             }
         })
 
